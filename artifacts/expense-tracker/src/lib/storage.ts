@@ -1,4 +1,4 @@
-import { Expense, Category, Budget, AppSettings } from './types';
+import { Expense, Category, Budget, AppSettings, Income, IncomeSource } from './types';
 
 // Initial Data
 export const DEFAULT_CATEGORIES: Category[] = [
@@ -10,6 +10,17 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: '6', name: 'ترفيه', icon: 'Gamepad2', color: 'bg-purple-500' },
   { id: '7', name: 'صحة', icon: 'Activity', color: 'bg-red-500' },
   { id: '8', name: 'أخرى', icon: 'Package', color: 'bg-slate-500' },
+];
+
+export const DEFAULT_INCOME_SOURCES: IncomeSource[] = [
+  { id: 'is-1', name: 'راتب', icon: 'Briefcase', color: 'bg-emerald-500' },
+  { id: 'is-2', name: 'عمل حر', icon: 'Laptop', color: 'bg-blue-500' },
+  { id: 'is-3', name: 'استثمارات', icon: 'TrendingUp', color: 'bg-violet-500' },
+  { id: 'is-4', name: 'أعمال تجارية', icon: 'Store', color: 'bg-orange-500' },
+  { id: 'is-5', name: 'هدية', icon: 'Gift', color: 'bg-pink-500' },
+  { id: 'is-6', name: 'إيجار', icon: 'Building', color: 'bg-amber-500' },
+  { id: 'is-7', name: 'مكافأة', icon: 'Star', color: 'bg-yellow-500' },
+  { id: 'is-8', name: 'أخرى', icon: 'CircleDollarSign', color: 'bg-slate-500' },
 ];
 
 const DEFAULT_BUDGET: Budget = { monthly: 1000 };
@@ -30,18 +41,13 @@ const setItem = <T>(key: string, value: T): void => {
 };
 
 // --- Storage API ---
-
 export const storage = {
   // Expenses
   getExpenses: async (): Promise<Expense[]> => getParsedItem<Expense[]>('expense_tracker_expenses', []),
-  
+
   saveExpense: async (expense: Omit<Expense, 'id' | 'createdAt'>): Promise<Expense> => {
     const expenses = await storage.getExpenses();
-    const newExpense: Expense = {
-      ...expense,
-      id: crypto.randomUUID(),
-      createdAt: new Date().toISOString()
-    };
+    const newExpense: Expense = { ...expense, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
     setItem('expense_tracker_expenses', [newExpense, ...expenses]);
     return newExpense;
   },
@@ -50,7 +56,6 @@ export const storage = {
     const expenses = await storage.getExpenses();
     const index = expenses.findIndex(e => e.id === id);
     if (index === -1) throw new Error('Expense not found');
-    
     const updated = { ...expenses[index], ...updates };
     expenses[index] = updated;
     setItem('expense_tracker_expenses', expenses);
@@ -83,7 +88,6 @@ export const storage = {
     const categories = await storage.getCategories();
     const index = categories.findIndex(c => c.id === id);
     if (index === -1) throw new Error('Category not found');
-    
     const updated = { ...categories[index], ...updates };
     categories[index] = updated;
     setItem('expense_tracker_categories', categories);
@@ -92,13 +96,69 @@ export const storage = {
 
   deleteCategory: async (id: string): Promise<void> => {
     const categories = await storage.getCategories();
-    // Default categories protection could be added here, but we allow full control
     setItem('expense_tracker_categories', categories.filter(c => c.id !== id));
+  },
+
+  // Income Sources
+  getIncomeSources: async (): Promise<IncomeSource[]> => {
+    const sources = getParsedItem<IncomeSource[]>('expense_tracker_income_sources', DEFAULT_INCOME_SOURCES);
+    if (!sources || sources.length === 0) {
+      setItem('expense_tracker_income_sources', DEFAULT_INCOME_SOURCES);
+      return DEFAULT_INCOME_SOURCES;
+    }
+    return sources;
+  },
+
+  saveIncomeSource: async (source: Omit<IncomeSource, 'id'>): Promise<IncomeSource> => {
+    const sources = await storage.getIncomeSources();
+    const newSource = { ...source, id: crypto.randomUUID() };
+    setItem('expense_tracker_income_sources', [...sources, newSource]);
+    return newSource;
+  },
+
+  updateIncomeSource: async (id: string, updates: Partial<IncomeSource>): Promise<IncomeSource> => {
+    const sources = await storage.getIncomeSources();
+    const index = sources.findIndex(s => s.id === id);
+    if (index === -1) throw new Error('Income source not found');
+    const updated = { ...sources[index], ...updates };
+    sources[index] = updated;
+    setItem('expense_tracker_income_sources', sources);
+    return updated;
+  },
+
+  deleteIncomeSource: async (id: string): Promise<void> => {
+    const sources = await storage.getIncomeSources();
+    setItem('expense_tracker_income_sources', sources.filter(s => s.id !== id));
+  },
+
+  // Income
+  getIncomes: async (): Promise<Income[]> => getParsedItem<Income[]>('expense_tracker_incomes', []),
+
+  saveIncome: async (income: Omit<Income, 'id' | 'createdAt'>): Promise<Income> => {
+    const incomes = await storage.getIncomes();
+    const newIncome: Income = { ...income, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+    setItem('expense_tracker_incomes', [newIncome, ...incomes]);
+    return newIncome;
+  },
+
+  updateIncome: async (id: string, updates: Partial<Income>): Promise<Income> => {
+    const incomes = await storage.getIncomes();
+    const index = incomes.findIndex(i => i.id === id);
+    if (index === -1) throw new Error('Income not found');
+    const updated = { ...incomes[index], ...updates };
+    incomes[index] = updated;
+    setItem('expense_tracker_incomes', incomes);
+    return updated;
+  },
+
+  deleteIncome: async (id: string): Promise<void> => {
+    const incomes = await storage.getIncomes();
+    setItem('expense_tracker_incomes', incomes.filter(i => i.id !== id));
   },
 
   // Budget
   getBudget: async (): Promise<Budget> => getParsedItem<Budget>('expense_tracker_budget', DEFAULT_BUDGET),
-  
+
   saveBudget: async (budget: Budget): Promise<Budget> => {
     setItem('expense_tracker_budget', budget);
     return budget;
@@ -106,11 +166,11 @@ export const storage = {
 
   // Settings
   getSettings: async (): Promise<AppSettings> => getParsedItem<AppSettings>('expense_tracker_settings', DEFAULT_SETTINGS),
-  
+
   saveSettings: async (settings: Partial<AppSettings>): Promise<AppSettings> => {
     const current = await storage.getSettings();
     const updated = { ...current, ...settings };
     setItem('expense_tracker_settings', updated);
     return updated;
-  }
+  },
 };

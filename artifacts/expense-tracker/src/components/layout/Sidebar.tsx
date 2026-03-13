@@ -1,7 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { 
   LayoutDashboard, 
-  PlusCircle, 
   ListOrdered, 
   PieChart, 
   Target, 
@@ -9,7 +8,10 @@ import {
   Search,
   Tags,
   User,
-  AlertTriangle
+  AlertTriangle,
+  TrendingUp,
+  ArrowUpCircle,
+  ArrowDownCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { 
@@ -24,13 +26,14 @@ import {
   SidebarFooter
 } from "@/components/ui/sidebar";
 import { motion } from "framer-motion";
-import { useBudget, useExpenses } from "@/hooks/use-finance";
+import { useBudget, useExpenses, useIncomes } from "@/hooks/use-finance";
 import { parseISO, isSameMonth } from "date-fns";
 import { formatTND } from "@/lib/format";
 
 const NAV_ITEMS = [
   { title: "لوحة التحكم", url: "/", icon: LayoutDashboard },
-  { title: "سجل العمليات", url: "/transactions", icon: ListOrdered },
+  { title: "الدخل", url: "/income", icon: ArrowUpCircle },
+  { title: "سجل المصاريف", url: "/transactions", icon: ArrowDownCircle },
   { title: "الإحصائيات", url: "/statistics", icon: PieChart },
   { title: "الميزانية", url: "/budget", icon: Target },
   { title: "إدارة الفئات", url: "/categories", icon: Tags },
@@ -42,10 +45,14 @@ export function AppSidebar() {
   const [location] = useLocation();
   const { data: budget } = useBudget();
   const { data: expenses = [] } = useExpenses();
+  const { data: incomes = [] } = useIncomes();
 
   const now = new Date();
   const monthExpenses = expenses.filter(e => isSameMonth(parseISO(e.date), now));
   const spent = monthExpenses.reduce((sum, e) => sum + e.amount, 0);
+  const monthIncomes = incomes.filter(i => isSameMonth(parseISO(i.date), now));
+  const earned = monthIncomes.reduce((sum, i) => sum + i.amount, 0);
+  const netBalance = earned - spent;
   const limit = budget?.monthly || 1000;
   const percentage = Math.min((spent / limit) * 100, 100);
 
@@ -118,31 +125,49 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-6 pt-4 border-t border-border/50">
-        <div className="bg-muted/40 rounded-xl p-4 border border-border/50 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-primary/10 to-transparent rounded-bl-full pointer-events-none" />
-          <div className="flex justify-between items-center mb-2 relative z-10">
-            <p className="text-xs font-bold text-foreground">ميزانية الشهر</p>
-            {percentage >= 90 && <AlertTriangle className="w-4 h-4 text-destructive animate-pulse" />}
+      <SidebarFooter className="p-4 pt-3 border-t border-border/50 space-y-3">
+        {/* Net balance */}
+        <div className={cn(
+          "rounded-xl p-3 border relative overflow-hidden",
+          netBalance >= 0
+            ? "bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-900/30"
+            : "bg-red-50/50 dark:bg-red-900/10 border-red-200 dark:border-red-900/30"
+        )}>
+          <div className="flex items-center justify-between mb-1">
+            <p className="text-[11px] font-bold text-muted-foreground">الرصيد الصافي للشهر</p>
+            <TrendingUp className={cn("w-3.5 h-3.5", netBalance >= 0 ? "text-emerald-500" : "text-red-500")} />
           </div>
-          <div className="flex justify-between items-end mb-2 relative z-10">
-            <span className={cn("text-lg font-bold", statusTextClass)}>
-              {formatTND(spent)}
-            </span>
-            <span className="text-xs text-muted-foreground mb-1">
-              / {formatTND(limit)}
+          <div className="flex items-end justify-between">
+            <span className={cn("text-base font-bold", netBalance >= 0 ? "text-emerald-600" : "text-red-500")}>
+              {netBalance >= 0 ? '+' : ''}{formatTND(netBalance)}
             </span>
           </div>
-          <div className="h-2.5 w-full bg-secondary rounded-full overflow-hidden relative z-10">
-            <motion.div 
+          <div className="flex justify-between mt-1.5 text-[10px] text-muted-foreground">
+            <span className="text-emerald-600">↑ {formatTND(earned)}</span>
+            <span className="text-red-500">↓ {formatTND(spent)}</span>
+          </div>
+        </div>
+
+        {/* Budget bar */}
+        <div className="bg-muted/40 rounded-xl p-3 border border-border/50 relative overflow-hidden">
+          <div className="flex justify-between items-center mb-1.5">
+            <p className="text-[11px] font-bold text-foreground">ميزانية الشهر</p>
+            {percentage >= 90 && <AlertTriangle className="w-3.5 h-3.5 text-destructive animate-pulse" />}
+          </div>
+          <div className="flex justify-between items-end mb-1.5">
+            <span className={cn("text-sm font-bold", statusTextClass)}>{formatTND(spent)}</span>
+            <span className="text-[10px] text-muted-foreground">/ {formatTND(limit)}</span>
+          </div>
+          <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
+            <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${percentage}%` }}
               transition={{ duration: 1, ease: "easeOut" }}
               className={cn("h-full rounded-full", statusColor)}
             />
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2 text-center relative z-10">
-            استهلكت {percentage.toFixed(0)}٪ من الميزانية
+          <p className="text-[10px] text-muted-foreground mt-1 text-center">
+            {percentage.toFixed(0)}٪ من الميزانية
           </p>
         </div>
       </SidebarFooter>

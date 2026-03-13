@@ -1,21 +1,20 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { storage } from "../lib/storage";
-import { Expense, Category, Budget, AppSettings } from "../lib/types";
+import { Expense, Category, Budget, AppSettings, Income, IncomeSource } from "../lib/types";
 
 // Keys
 export const keys = {
   expenses: ['expenses'],
   categories: ['categories'],
   budget: ['budget'],
-  settings: ['settings']
+  settings: ['settings'],
+  incomes: ['incomes'],
+  incomeSources: ['incomeSources'],
 };
 
 // --- Expenses ---
 export function useExpenses() {
-  return useQuery({
-    queryKey: keys.expenses,
-    queryFn: storage.getExpenses,
-  });
+  return useQuery({ queryKey: keys.expenses, queryFn: storage.getExpenses });
 }
 
 export function useCreateExpense() {
@@ -44,10 +43,7 @@ export function useDeleteExpense() {
 
 // --- Categories ---
 export function useCategories() {
-  return useQuery({
-    queryKey: keys.categories,
-    queryFn: storage.getCategories,
-  });
+  return useQuery({ queryKey: keys.categories, queryFn: storage.getCategories });
 }
 
 export function useCreateCategory() {
@@ -74,12 +70,67 @@ export function useDeleteCategory() {
   });
 }
 
+// --- Income Sources ---
+export function useIncomeSources() {
+  return useQuery({ queryKey: keys.incomeSources, queryFn: storage.getIncomeSources });
+}
+
+export function useCreateIncomeSource() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: storage.saveIncomeSource,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.incomeSources }),
+  });
+}
+
+export function useUpdateIncomeSource() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...updates }: { id: string } & Partial<IncomeSource>) => storage.updateIncomeSource(id, updates),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.incomeSources }),
+  });
+}
+
+export function useDeleteIncomeSource() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: storage.deleteIncomeSource,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.incomeSources }),
+  });
+}
+
+// --- Income ---
+export function useIncomes() {
+  return useQuery({ queryKey: keys.incomes, queryFn: storage.getIncomes });
+}
+
+export function useCreateIncome() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: storage.saveIncome,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.incomes }),
+  });
+}
+
+export function useUpdateIncome() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...updates }: { id: string } & Partial<Income>) => storage.updateIncome(id, updates),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.incomes }),
+  });
+}
+
+export function useDeleteIncome() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: storage.deleteIncome,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.incomes }),
+  });
+}
+
 // --- Budget ---
 export function useBudget() {
-  return useQuery({
-    queryKey: keys.budget,
-    queryFn: storage.getBudget,
-  });
+  return useQuery({ queryKey: keys.budget, queryFn: storage.getBudget });
 }
 
 export function useUpdateBudget() {
@@ -92,10 +143,7 @@ export function useUpdateBudget() {
 
 // --- Settings ---
 export function useSettings() {
-  return useQuery({
-    queryKey: keys.settings,
-    queryFn: storage.getSettings,
-  });
+  return useQuery({ queryKey: keys.settings, queryFn: storage.getSettings });
 }
 
 export function useUpdateSettings() {

@@ -9,6 +9,7 @@ import Categories from "@/pages/Categories";
 import Statistics from "@/pages/Statistics";
 import Budget from "@/pages/Budget";
 import Reports from "@/pages/Reports";
+import Income from "@/pages/Income";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ function Router() {
         <Route path="/statistics" component={Statistics} />
         <Route path="/budget" component={Budget} />
         <Route path="/reports" component={Reports} />
+        <Route path="/income" component={Income} />
         <Route path="/search" component={SearchPage} />
         {/* Helper route to open Add modal by defaulting to dashboard if navigated directly */}
         <Route path="/add" component={Dashboard} /> 
