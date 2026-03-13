@@ -7,8 +7,9 @@ import {
   Target, 
   FileText, 
   Search,
-  Settings,
-  Tags
+  Tags,
+  User,
+  AlertTriangle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { 
@@ -19,48 +20,92 @@ import {
   SidebarMenu, 
   SidebarMenuButton, 
   SidebarMenuItem,
-  SidebarHeader
+  SidebarHeader,
+  SidebarFooter
 } from "@/components/ui/sidebar";
+import { motion } from "framer-motion";
+import { useBudget, useExpenses } from "@/hooks/use-finance";
+import { parseISO, isSameMonth } from "date-fns";
+import { formatTND } from "@/lib/format";
 
 const NAV_ITEMS = [
   { title: "لوحة التحكم", url: "/", icon: LayoutDashboard },
-  { title: "إضافة مصروف", url: "/add", icon: PlusCircle },
   { title: "سجل العمليات", url: "/transactions", icon: ListOrdered },
   { title: "الإحصائيات", url: "/statistics", icon: PieChart },
-  { title: "إدارة الفئات", url: "/categories", icon: Tags },
   { title: "الميزانية", url: "/budget", icon: Target },
+  { title: "إدارة الفئات", url: "/categories", icon: Tags },
   { title: "التقارير", url: "/reports", icon: FileText },
   { title: "البحث الذكي", url: "/search", icon: Search },
 ];
 
 export function AppSidebar() {
   const [location] = useLocation();
+  const { data: budget } = useBudget();
+  const { data: expenses = [] } = useExpenses();
+
+  const now = new Date();
+  const monthExpenses = expenses.filter(e => isSameMonth(parseISO(e.date), now));
+  const spent = monthExpenses.reduce((sum, e) => sum + e.amount, 0);
+  const limit = budget?.monthly || 1000;
+  const percentage = Math.min((spent / limit) * 100, 100);
+
+  let statusColor = "bg-primary";
+  let statusTextClass = "text-primary";
+  if (percentage >= 90) {
+    statusColor = "bg-destructive";
+    statusTextClass = "text-destructive";
+  } else if (percentage >= 75) {
+    statusColor = "bg-orange-500";
+    statusTextClass = "text-orange-500";
+  }
 
   return (
-    <Sidebar variant="sidebar" side="right" className="border-l-0 border-r border-border">
-      <SidebarHeader className="p-4 border-b border-border mb-2">
-        <div className="flex items-center gap-3 px-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/20">
-            <PieChart className="text-primary-foreground w-6 h-6" />
+    <Sidebar variant="sidebar" side="right" className="border-l-0 border-r border-border bg-card/80 backdrop-blur-md">
+      <SidebarHeader className="p-6 pb-2 mb-2">
+        <div className="flex items-center gap-4 px-2 mb-6">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-teal-500 flex items-center justify-center shadow-lg shadow-primary/20 transform rotate-3">
+            <PieChart className="text-white w-7 h-7 -rotate-3" />
           </div>
-          <h1 className="text-xl font-bold text-foreground tracking-tight">مدير المصاريف</h1>
+          <div>
+            <h1 className="text-xl font-bold text-foreground tracking-tight leading-tight">مدير المصاريف</h1>
+            <p className="text-xs text-muted-foreground">النسخة الاحترافية</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 px-2 py-3 bg-muted/50 rounded-xl mb-4 border border-border/50">
+          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center border-2 border-background shadow-sm">
+            <User className="w-5 h-5 text-secondary-foreground" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-foreground">مرحباً بك 👋</p>
+            <p className="text-xs text-muted-foreground">مستخدم محلي</p>
+          </div>
         </div>
       </SidebarHeader>
-      <SidebarContent>
+
+      <SidebarContent className="px-3">
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-2">
               {NAV_ITEMS.map((item) => {
                 const isActive = location === item.url;
                 return (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={isActive} tooltip={item.title} className="py-5">
+                    <SidebarMenuButton asChild isActive={isActive} tooltip={item.title} className="relative h-12">
                       <Link href={item.url} className={cn(
-                        "flex items-center gap-3 px-4 w-full transition-all duration-200 text-base rounded-lg",
+                        "flex items-center gap-3 px-4 w-full text-base rounded-xl transition-colors relative z-10",
                         isActive 
-                          ? "bg-primary/10 text-primary font-semibold hover:bg-primary/15" 
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                          ? "text-primary font-bold" 
+                          : "text-muted-foreground hover:text-foreground hover:bg-muted/80"
                       )}>
+                        {isActive && (
+                          <motion.div 
+                            layoutId="sidebar-active-indicator"
+                            className="absolute inset-0 bg-primary/10 rounded-xl -z-10"
+                            initial={false}
+                            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                          />
+                        )}
                         <item.icon className={cn("w-5 h-5", isActive && "text-primary")} />
                         <span>{item.title}</span>
                       </Link>
@@ -72,6 +117,35 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      <SidebarFooter className="p-6 pt-4 border-t border-border/50">
+        <div className="bg-muted/40 rounded-xl p-4 border border-border/50 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-primary/10 to-transparent rounded-bl-full pointer-events-none" />
+          <div className="flex justify-between items-center mb-2 relative z-10">
+            <p className="text-xs font-bold text-foreground">ميزانية الشهر</p>
+            {percentage >= 90 && <AlertTriangle className="w-4 h-4 text-destructive animate-pulse" />}
+          </div>
+          <div className="flex justify-between items-end mb-2 relative z-10">
+            <span className={cn("text-lg font-bold", statusTextClass)}>
+              {formatTND(spent)}
+            </span>
+            <span className="text-xs text-muted-foreground mb-1">
+              / {formatTND(limit)}
+            </span>
+          </div>
+          <div className="h-2.5 w-full bg-secondary rounded-full overflow-hidden relative z-10">
+            <motion.div 
+              initial={{ width: 0 }}
+              animate={{ width: `${percentage}%` }}
+              transition={{ duration: 1, ease: "easeOut" }}
+              className={cn("h-full rounded-full", statusColor)}
+            />
+          </div>
+          <p className="text-[10px] text-muted-foreground mt-2 text-center relative z-10">
+            استهلكت {percentage.toFixed(0)}٪ من الميزانية
+          </p>
+        </div>
+      </SidebarFooter>
     </Sidebar>
   );
 }
