@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -66,7 +66,7 @@
 }
 
 :root {
-  --background: 210 40% 98%;
+  --background: 220 30% 97%;
   --foreground: 222 47% 11%;
   
   --card: 0 0% 100%;
@@ -122,16 +122,16 @@
 }
 
 .dark {
-  --background: 222 47% 7%;
-  --foreground: 210 40% 98%;
+  --background: 224 45% 7%;
+  --foreground: 210 40% 96%;
   
-  --card: 222 47% 10%;
-  --card-foreground: 210 40% 98%;
-  --card-border: 222 47% 15%;
+  --card: 224 45% 10%;
+  --card-foreground: 210 40% 96%;
+  --card-border: 222 47% 16%;
 
-  --popover: 222 47% 10%;
-  --popover-foreground: 210 40% 98%;
-  --popover-border: 222 47% 15%;
+  --popover: 224 45% 10%;
+  --popover-foreground: 210 40% 96%;
+  --popover-border: 222 47% 16%;
 
   --primary: 171 77% 42%;
   --primary-foreground: 0 0% 100%;
@@ -163,9 +163,9 @@
   --chart-4: 38 92% 50%;
   --chart-5: 0 84% 60%;
 
-  --sidebar: 222 47% 5%;
-  --sidebar-foreground: 210 40% 98%;
-  --sidebar-border: 222 47% 12%;
+  --sidebar: 224 50% 5%;
+  --sidebar-foreground: 210 40% 96%;
+  --sidebar-border: 222 47% 13%;
   --sidebar-primary: 171 77% 42%;
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-primary-border: 171 77% 35%;
@@ -182,24 +182,203 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
-  
-  /* Apply RTL universally */
   html {
     direction: rtl;
   }
 }
 
-/* Scrollbar customization for a premium feel */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* ========================
+   SCROLLBAR
+   ======================== */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { @apply bg-muted-foreground/20 rounded-full; }
+::-webkit-scrollbar-thumb:hover { @apply bg-muted-foreground/40; }
+
+/* ========================
+   SIDEBAR GLOW ORBS
+   ======================== */
+.sidebar-orb-1 {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, transparent 70%);
+  top: -60px;
+  left: -60px;
+  pointer-events: none;
+  animation: orb-float 8s ease-in-out infinite;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
+.sidebar-orb-2 {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.14) 0%, transparent 70%);
+  bottom: 120px;
+  right: -40px;
+  pointer-events: none;
+  animation: orb-float 10s ease-in-out infinite reverse;
 }
-::-webkit-scrollbar-thumb {
-  @apply bg-muted-foreground/30 rounded-full;
+.sidebar-orb-3 {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
+  top: 45%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: orb-float 12s ease-in-out infinite 2s;
 }
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-muted-foreground/50;
+
+@keyframes orb-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  33% { transform: translateY(-20px) scale(1.05); }
+  66% { transform: translateY(10px) scale(0.97); }
+}
+
+/* ========================
+   NAV ITEM EFFECTS
+   ======================== */
+.nav-item-glow {
+  box-shadow: 0 0 20px -2px rgba(16, 185, 129, 0.35),
+              inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+/* ========================
+   CARD SHINE EFFECT
+   ======================== */
+.card-shine {
+  position: relative;
+  overflow: hidden;
+}
+.card-shine::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  transform: skewX(-20deg);
+  animation: card-shine 4s ease-in-out infinite 1s;
+  pointer-events: none;
+  z-index: 1;
+}
+@keyframes card-shine {
+  0% { left: -100%; }
+  30%, 100% { left: 150%; }
+}
+
+/* ========================
+   STAT CARD PULSE RING
+   ======================== */
+.stat-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: inherit;
+  opacity: 0;
+  animation: stat-pulse-ring 3s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes stat-pulse-ring {
+  0% { opacity: 0.4; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.06); }
+}
+
+/* ========================
+   BACKGROUND GRID PATTERN
+   ======================== */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(16,185,129,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16,185,129,0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ========================
+   GLASS CARD
+   ======================== */
+.glass-card {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+.dark .glass-card {
+  background: rgba(20, 27, 48, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* ========================
+   NUMBER COUNTER GLOW
+   ======================== */
+.number-glow {
+  text-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+}
+
+/* ========================
+   FLOATING BUTTON
+   ======================== */
+.fab-ring {
+  box-shadow:
+    0 0 0 0 rgba(16, 185, 129, 0.4),
+    0 8px 25px rgba(16, 185, 129, 0.35);
+  animation: fab-pulse 2.5s ease-out infinite;
+}
+@keyframes fab-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.45), 0 8px 25px rgba(16,185,129,0.35); }
+  60% { box-shadow: 0 0 0 12px rgba(16,185,129,0), 0 8px 25px rgba(16,185,129,0.35); }
+  100% { box-shadow: 0 0 0 0 rgba(16,185,129,0), 0 8px 25px rgba(16,185,129,0.35); }
+}
+
+/* ========================
+   HEADER GRADIENT LINE
+   ======================== */
+.header-gradient-line {
+  background: linear-gradient(90deg, transparent, hsl(171 77% 38%), transparent);
+  height: 1px;
+  opacity: 0.6;
+}
+
+/* ========================
+   SIDEBAR LOGO SPIN
+   ======================== */
+.logo-spin {
+  animation: logo-float 4s ease-in-out infinite;
+}
+@keyframes logo-float {
+  0%, 100% { transform: rotate(3deg) scale(1); }
+  50% { transform: rotate(-2deg) scale(1.05); }
+}
+
+/* ========================
+   PAGE TITLE UNDERLINE
+   ======================== */
+.title-underline {
+  position: relative;
+}
+.title-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  right: 0;
+  width: 40%;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, hsl(171 77% 38%), transparent);
+}
+
+/* ========================
+   INCOME/EXPENSE ROW HOVER
+   ======================== */
+.transaction-row {
+  transition: all 0.2s ease;
+}
+.transaction-row:hover {
+  background: linear-gradient(135deg, rgba(16,185,129,0.03) 0%, rgba(59,130,246,0.02) 100%);
+  transform: translateX(-2px);
 }
