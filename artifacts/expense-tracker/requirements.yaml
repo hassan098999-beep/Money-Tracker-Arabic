@@ -1,0 +1,12 @@
+packages:
+  "recharts": "For interactive financial charts (PieChart, LineChart, BarChart)"
+  "date-fns": "For date formatting and manipulation"
+  "date-fns/locale": "Arabic locale support for dates"
+  "xlsx": "For exporting reports to Excel"
+  "framer-motion": "For smooth page transitions and interactive element animations"
+  "lucide-react": "For beautiful icons"
+
+notes:
+  - No backend API needed; all data is persisted in localStorage.
+  - App is entirely in Arabic (RTL).
+  - TND currency format used throughout.
