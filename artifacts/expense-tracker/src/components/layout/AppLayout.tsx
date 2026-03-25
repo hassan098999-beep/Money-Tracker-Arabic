@@ -4,7 +4,7 @@ import { AppSidebar } from "./Sidebar";
 import { useSettings, useUpdateSettings, useBudget, useExpenses } from "@/hooks/use-finance";
 import {
   Moon, Sun, LayoutDashboard, ArrowUpCircle, ArrowDownCircle,
-  PieChart, Target, Tags, FileText, Search, Plus, Flag
+  PieChart, Target, Tags, FileText, Search, Plus, Flag, Settings2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
@@ -17,18 +17,19 @@ import { QuickExpenseSheet } from "../QuickExpenseSheet";
 import { useToast } from "@/hooks/use-toast";
 import { isSameMonth, parseISO } from "date-fns";
 import { ExpenseFormDialog } from "../ExpenseFormDialog";
+import { AppMenuPanel } from "../AppMenuPanel";
 import { cn } from "@/lib/utils";
 
 const PAGE_META: Record<string, { title: string; icon: any; color: string }> = {
-  "/":             { title: "لوحة التحكم",  icon: LayoutDashboard, color: "text-emerald-500" },
-  "/income":       { title: "إدارة الدخل",  icon: ArrowUpCircle,   color: "text-blue-500" },
-  "/transactions": { title: "سجل المصاريف", icon: ArrowDownCircle, color: "text-orange-500" },
-  "/statistics":   { title: "الإحصائيات",   icon: PieChart,        color: "text-violet-500" },
-  "/budget":       { title: "الميزانية الذكية", icon: Target,       color: "text-amber-500" },
-  "/goals":        { title: "أهدافي المالية", icon: Flag,          color: "text-emerald-500" },
-  "/categories":   { title: "إدارة الفئات", icon: Tags,            color: "text-pink-500" },
-  "/reports":      { title: "التقارير",     icon: FileText,        color: "text-cyan-500" },
-  "/search":       { title: "البحث الذكي",  icon: Search,          color: "text-slate-500" },
+  "/":             { title: "لوحة التحكم",     icon: LayoutDashboard, color: "text-emerald-500" },
+  "/income":       { title: "إدارة الدخل",     icon: ArrowUpCircle,   color: "text-blue-500" },
+  "/transactions": { title: "سجل المصاريف",    icon: ArrowDownCircle, color: "text-orange-500" },
+  "/statistics":   { title: "الإحصائيات",      icon: PieChart,        color: "text-violet-500" },
+  "/budget":       { title: "الميزانية الذكية",icon: Target,          color: "text-amber-500" },
+  "/goals":        { title: "أهدافي المالية",  icon: Flag,            color: "text-emerald-500" },
+  "/categories":   { title: "إدارة الفئات",   icon: Tags,            color: "text-pink-500" },
+  "/reports":      { title: "التقارير",        icon: FileText,        color: "text-cyan-500" },
+  "/search":       { title: "البحث الذكي",     icon: Search,          color: "text-slate-500" },
 };
 
 export function AppLayout({ children }: { children: ReactNode }) {
@@ -39,10 +40,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const { data: expenses = [] } = useExpenses();
   const { toast } = useToast();
 
-  const [warned, setWarned]             = useState(false);
-  const [quickOpen, setQuickOpen]       = useState(false);   // mobile quick sheet
-  const [addExpenseOpen, setAddExpenseOpen] = useState(false); // desktop full dialog
+  const [warned, setWarned]               = useState(false);
+  const [quickOpen, setQuickOpen]         = useState(false);
+  const [addExpenseOpen, setAddExpenseOpen] = useState(false);
   const [addIncomeOpen, setAddIncomeOpen]   = useState(false);
+  const [menuOpen, setMenuOpen]           = useState(false);
 
   const scrollRef = useRef<HTMLElement>(null);
   const pageMeta  = PAGE_META[location] || PAGE_META["/"];
@@ -57,14 +59,19 @@ export function AppLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (budget && expenses.length > 0 && !warned) {
       const now   = new Date();
-      const spent = expenses.filter(e => isSameMonth(parseISO(e.date), now)).reduce((s, e) => s + e.amount, 0);
-      const pct   = (spent / budget.monthly) * 100;
+      const spent = expenses
+        .filter(e => isSameMonth(parseISO(e.date), now))
+        .reduce((s, e) => s + e.amount, 0);
+      const pct = (spent / budget.monthly) * 100;
       if (pct >= 80) {
         toast({
           title: "⚠️ تنبيه الميزانية",
           description: `استهلكت ${pct.toFixed(0)}% من ميزانيتك لهذا الشهر`,
           variant: pct >= 90 ? "destructive" : "default",
-          className: pct < 90 ? "border-orange-500 bg-orange-50 text-orange-900 dark:bg-orange-950 dark:text-orange-200" : "",
+          className:
+            pct < 90
+              ? "border-orange-500 bg-orange-50 text-orange-900 dark:bg-orange-950 dark:text-orange-200"
+              : "",
         });
         setWarned(true);
       }
@@ -74,7 +81,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const toggleTheme = () => updateSettings.mutate({ darkMode: !settings?.darkMode });
 
   return (
-    <SidebarProvider style={{ "--sidebar-width": "17.5rem", "--sidebar-width-icon": "4rem" } as React.CSSProperties}>
+    <SidebarProvider
+      style={{ "--sidebar-width": "17.5rem", "--sidebar-width-icon": "4rem" } as React.CSSProperties}
+    >
       <div className="flex h-screen w-full bg-background overflow-hidden font-sans">
 
         {/* Desktop Sidebar */}
@@ -106,7 +115,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           >
             <div className="absolute bottom-0 inset-x-0 header-gradient-line" />
 
-            {/* Left: trigger + page title */}
+            {/* Left: sidebar trigger + page title */}
             <div className="flex items-center gap-2.5">
               <SidebarTrigger className="text-muted-foreground hover:text-foreground transition-colors hidden sm:flex" />
 
@@ -122,16 +131,17 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-muted/70">
                     <PageIcon className={cn("w-3.5 h-3.5", pageMeta.color)} />
                   </div>
-                  <span className="text-sm font-bold text-foreground hidden xs:block sm:block">
+                  <span className="text-sm font-bold text-foreground hidden xs:block">
                     {pageMeta.title}
                   </span>
                 </motion.div>
               </AnimatePresence>
             </div>
 
-            {/* Right: add btn (mobile) + command palette + theme */}
-            <div className="flex items-center gap-2">
-              {/* Mobile quick-add button in header */}
+            {/* Right: quick-add + command palette + theme + GEAR */}
+            <div className="flex items-center gap-1.5">
+
+              {/* Mobile quick-add */}
               <motion.button
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setQuickOpen(true)}
@@ -142,7 +152,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 مصروف
               </motion.button>
 
-              {/* Command palette */}
+              {/* Command palette — desktop */}
               <CommandPalette
                 onOpenAddExpense={() => setAddExpenseOpen(true)}
                 onOpenAddIncome={() => setAddIncomeOpen(true)}
@@ -170,6 +180,35 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   </motion.div>
                 </AnimatePresence>
               </Button>
+
+              {/* ── GEAR BUTTON — opens AppMenuPanel ── */}
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setMenuOpen(true)}
+                className={cn(
+                  "relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors",
+                  menuOpen
+                    ? "bg-primary/15 text-primary"
+                    : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground"
+                )}
+                aria-label="الإعدادات والأدوات"
+              >
+                <motion.div
+                  animate={{ rotate: menuOpen ? 45 : 0 }}
+                  transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                >
+                  <Settings2 className="w-4 h-4" />
+                </motion.div>
+                {/* notification dot — shows if budget > 80% */}
+                {budget && expenses.length > 0 && (() => {
+                  const spent = expenses
+                    .filter(e => isSameMonth(parseISO(e.date), new Date()))
+                    .reduce((s, e) => s + e.amount, 0);
+                  return (spent / budget.monthly) >= 0.8;
+                })() && (
+                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-orange-500 ring-2 ring-background" />
+                )}
+              </motion.button>
             </div>
           </header>
 
@@ -197,14 +236,18 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </div>
 
-      {/* Mobile bottom nav — passes open handler */}
+      {/* Mobile bottom nav */}
       <BottomNav onAddExpense={() => setQuickOpen(true)} />
 
-      {/* Mobile quick-add bottom sheet */}
+      {/* Mobile quick-add sheet */}
       <QuickExpenseSheet open={quickOpen} onOpenChange={setQuickOpen} />
 
-      {/* Desktop full-form dialogs (command palette / keyboard shortcuts) */}
+      {/* Desktop dialogs */}
       <ExpenseFormDialog open={addExpenseOpen} onOpenChange={setAddExpenseOpen} />
+
+      {/* ── SETTINGS / BUDGET / GOALS PANEL ── */}
+      <AppMenuPanel open={menuOpen} onClose={() => setMenuOpen(false)} />
+
     </SidebarProvider>
   );
 }
