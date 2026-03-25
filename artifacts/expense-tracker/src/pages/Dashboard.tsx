@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 const cardVariants = {
   hidden: { opacity: 0, y: 20 },
-  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.07, duration: 0.4, ease: "easeOut" } }),
+  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.07, duration: 0.4, ease: [0.25, 0.1, 0.25, 1] as const } }),
 };
 
 const getColorHex = (twColor: string) => {
@@ -150,7 +150,7 @@ export default function Dashboard() {
                 <ArrowUpCircle className="w-4 h-4 text-emerald-100" />
                 <p className="text-sm font-medium text-emerald-100">دخل الشهر</p>
               </div>
-              <div className="text-2xl font-bold"><AnimatedNumber value={incomeStats.month} formatter={formatTND} /></div>
+              <div className="text-2xl font-bold"><AnimatedNumber value={incomeStats.month} formatFn={formatTND} /></div>
               <p className="text-xs text-emerald-200 mt-1">
                 {incomeStats.lastMonth > 0 ? `الشهر الماضي: ${formatTND(incomeStats.lastMonth)}` : 'لا توجد بيانات سابقة'}
               </p>
@@ -168,7 +168,7 @@ export default function Dashboard() {
                 <ArrowDownCircle className="w-4 h-4 text-red-100" />
                 <p className="text-sm font-medium text-red-100">مصاريف الشهر</p>
               </div>
-              <div className="text-2xl font-bold"><AnimatedNumber value={expenseStats.month} formatter={formatTND} /></div>
+              <div className="text-2xl font-bold"><AnimatedNumber value={expenseStats.month} formatFn={formatTND} /></div>
               <div className="flex items-center mt-1 text-xs">
                 {expenseStats.monthDiff > 0 ? (
                   <span className="text-red-200 flex items-center gap-1"><TrendingUp className="w-3 h-3" />+{expenseStats.monthDiff.toFixed(1)}% عن الشهر الماضي</span>

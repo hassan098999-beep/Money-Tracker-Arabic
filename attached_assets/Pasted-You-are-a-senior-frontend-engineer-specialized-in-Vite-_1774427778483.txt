@@ -1,0 +1,114 @@
+You are a senior frontend engineer specialized in Vite, React, and PWA deployment.
+
+I have a React + Vite + Tailwind project that I deploy on GitHub Pages.
+The PWA install is currently NOT working.
+
+Your task is to fully fix and configure the project so that:
+
+- The PWA installs correctly on mobile (Add to Home Screen)
+- It works properly on GitHub Pages
+- All configuration issues are resolved
+
+---
+
+🎯 Requirements
+
+1. Fix Vite Base Path (Critical)
+
+- Detect repository name automatically
+- Set correct "base" in "vite.config.ts"
+- Ensure compatibility with GitHub Pages:
+  Example:
+  base: '/my-wallet/'
+
+---
+
+2. Fix PWA Configuration
+
+Using vite-plugin-pwa:
+
+- Correct:
+  - "start_url"
+  - "scope"
+  - "display: 'standalone'"
+- Ensure paths match GitHub Pages base
+
+Example:
+start_url: '/my-wallet/',
+scope: '/my-wallet/'
+
+---
+
+3. Fix Icons
+
+- Ensure icons exist in "/public":
+  - icon-192.png
+  - icon-512.png
+- Fix paths to be absolute:
+  '/icon-192.png'
+
+---
+
+4. Service Worker Registration
+
+- Ensure service worker is properly registered in main.tsx:
+
+import { registerSW } from 'virtual:pwa-register'
+registerSW({ immediate: true })
+
+---
+
+5. Disable Dev Conflicts
+
+- Remove or disable:
+  devOptions.enabled = true
+
+---
+
+6. Build & Deploy Setup
+
+package.json:
+
+- Add homepage:
+  "homepage": "https://USERNAME.github.io/REPO_NAME"
+
+- Add deploy script using gh-pages:
+  "deploy": "vite build && gh-pages -d dist"
+
+---
+
+7. GitHub Pages Setup
+
+- Ensure deployment uses "gh-pages" branch
+- Output must be compatible with GitHub Pages hosting
+
+---
+
+8. Validate PWA
+
+Ensure after deployment:
+
+- Manifest loads correctly
+- Service worker is active
+- Install prompt is triggered on mobile
+
+---
+
+📦 Output Instructions
+
+- Show full corrected "vite.config.ts"
+- Show updated "package.json"
+- Show any required file changes
+- Explain briefly what was wrong and what you fixed
+
+---
+
+🧠 Important
+
+Do NOT give generic advice.
+Directly modify the project configuration to make PWA install WORK on GitHub Pages.
+
+The final result must be:
+→ Fully functional PWA
+→ Installable on Android Chrome
+→ Working from GitHub Pages URL

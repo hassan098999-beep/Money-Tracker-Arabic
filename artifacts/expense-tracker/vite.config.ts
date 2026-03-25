@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+import { VitePWA } from "vite-plugin-pwa";
 
 const rawPort = process.env.PORT;
 
@@ -32,6 +33,80 @@ export default defineConfig({
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
+    VitePWA({
+      registerType: "autoUpdate",
+      injectRegister: "auto",
+      includeAssets: ["icon-192.png", "icon-512.png", "apple-touch-icon.png"],
+      manifest: {
+        name: "مدير المصاريف",
+        short_name: "مصاريف",
+        description: "تتبع مصاريفك ودخلك بسهولة - النسخة الاحترافية",
+        theme_color: "#10b981",
+        background_color: "#0f1729",
+        display: "standalone",
+        orientation: "portrait",
+        lang: "ar",
+        dir: "rtl",
+        start_url: basePath || "/",
+        scope: basePath || "/",
+        icons: [
+          {
+            src: "icon-192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "icon-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "icon-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
+        screenshots: [],
+        categories: ["finance", "productivity"],
+        shortcuts: [
+          {
+            name: "إضافة مصروف",
+            short_name: "مصروف",
+            description: "أضف مصروفاً جديداً",
+            url: basePath || "/",
+            icons: [{ src: "icon-192.png", sizes: "192x192" }],
+          },
+          {
+            name: "الإحصائيات",
+            short_name: "إحصائيات",
+            description: "عرض الإحصائيات",
+            url: (basePath || "/") + "statistics",
+            icons: [{ src: "icon-192.png", sizes: "192x192" }],
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "google-fonts-cache",
+              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
+        ],
+        navigateFallback: (basePath || "/") + "index.html",
+        navigateFallbackDenylist: [/^\/api\//],
+      },
+      devOptions: {
+        enabled: false,
+      },
+    }),
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
       ? [

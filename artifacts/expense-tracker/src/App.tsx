@@ -11,6 +11,7 @@ import Budget from "@/pages/Budget";
 import Reports from "@/pages/Reports";
 import Income from "@/pages/Income";
 import NotFound from "@/pages/not-found";
+import { PWAInstallBanner } from "@/components/PWAInstallBanner";
 
 const queryClient = new QueryClient();
 
@@ -47,6 +48,7 @@ function App() {
           <Router />
         </WouterRouter>
         <Toaster />
+        <PWAInstallBanner />
       </TooltipProvider>
     </QueryClientProvider>
   );
