@@ -194,7 +194,7 @@ export default function Dashboard() {
                 <p className="text-sm font-medium opacity-80">الرصيد الصافي</p>
               </div>
               <div className="text-2xl font-bold">
-                {netBalance >= 0 ? '+' : ''}<AnimatedNumber value={netBalance} formatter={formatTND} />
+                {netBalance >= 0 ? '+' : ''}<AnimatedNumber value={netBalance} formatFn={formatTND} />
               </div>
               <p className="text-xs opacity-80 mt-1">
                 {incomeStats.month > 0

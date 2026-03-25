@@ -63,7 +63,7 @@ const COLOR_HEX: Record<string, string> = {
 
 const cardVariants = {
   hidden: { opacity: 0, y: 20 },
-  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.4, ease: "easeOut" } }),
+  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.4, ease: [0.25, 0.1, 0.25, 1] as const } }),
 };
 
 const listVariants = {
@@ -345,7 +345,7 @@ export default function IncomePage() {
                   <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">{s.icon}</div>
                 </div>
                 <div className="text-xl font-bold">
-                  <AnimatedNumber value={s.value} formatter={formatTND} />
+                  <AnimatedNumber value={s.value} formatFn={formatTND} />
                 </div>
               </CardContent>
             </Card>
