@@ -4,7 +4,7 @@ import { AppSidebar } from "./Sidebar";
 import { useSettings, useUpdateSettings, useBudget, useExpenses } from "@/hooks/use-finance";
 import {
   Moon, Sun, LayoutDashboard, ArrowUpCircle, ArrowDownCircle,
-  PieChart, Target, Tags, FileText, Search, Plus
+  PieChart, Target, Tags, FileText, Search, Plus, Flag
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
@@ -24,7 +24,8 @@ const PAGE_META: Record<string, { title: string; icon: any; color: string }> = {
   "/income":       { title: "إدارة الدخل",  icon: ArrowUpCircle,   color: "text-blue-500" },
   "/transactions": { title: "سجل المصاريف", icon: ArrowDownCircle, color: "text-orange-500" },
   "/statistics":   { title: "الإحصائيات",   icon: PieChart,        color: "text-violet-500" },
-  "/budget":       { title: "الميزانية",    icon: Target,          color: "text-amber-500" },
+  "/budget":       { title: "الميزانية الذكية", icon: Target,       color: "text-amber-500" },
+  "/goals":        { title: "أهدافي المالية", icon: Flag,          color: "text-emerald-500" },
   "/categories":   { title: "إدارة الفئات", icon: Tags,            color: "text-pink-500" },
   "/reports":      { title: "التقارير",     icon: FileText,        color: "text-cyan-500" },
   "/search":       { title: "البحث الذكي",  icon: Search,          color: "text-slate-500" },

@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import {
   LayoutDashboard, ListOrdered, PieChart, Target, FileText,
   Search, Tags, AlertTriangle, TrendingUp, ArrowUpCircle,
-  ArrowDownCircle, Sparkles, User
+  ArrowDownCircle, Sparkles, User, Flag
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -38,6 +38,11 @@ const NAV_ITEMS = [
   {
     title: "الميزانية", url: "/budget", icon: Target,
     iconBg: "from-amber-500 to-yellow-600", glow: "rgba(245,158,11,0.3)",
+    badge: null,
+  },
+  {
+    title: "أهدافي المالية", url: "/goals", icon: Flag,
+    iconBg: "from-emerald-500 to-teal-600", glow: "rgba(16,185,129,0.3)",
     badge: null,
   },
   {
